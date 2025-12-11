@@ -1,0 +1,210 @@
+---
+title: "React Hooks 完全ガイド：実践的なパターンと使い方"
+description: "React Hooks の基本から応用まで、実践的なパターンを交えて解説します。useState、useEffect、カスタムフックなど、現代の React 開発に必要な知識を網羅します。"
+pubDate: "2024-11-10"
+category: "React"
+tags: ["React", "JavaScript", "Hooks", "フロントエンド"]
+heroImage: "/images/react-hooks-hero.jpg"
+---
+
+## React Hooks とは？
+
+React Hooks は、関数コンポーネントで state やライフサイクル機能を使用するための API です。クラスコンポーネントを使わずに、より簡潔なコードで同等の機能を実現できます。
+
+## 基本的な Hooks
+
+### useState
+
+state を管理するための最も基本的な Hook です。
+
+```typescript
+import { useState } from 'react';
+
+function Counter() {
+  const [count, setCount] = useState(0);
+
+  return (
+    <div>
+      <p>Count: {count}</p>
+      <button onClick={() => setCount(count + 1)}>
+        Increment
+      </button>
+    </div>
+  );
+}
+```
+
+### useEffect
+
+副作用を実行するための Hook です。
+
+```typescript
+import { useState, useEffect } from 'react';
+
+function UserProfile({ userId }: { userId: string }) {
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function fetchUser() {
+      setLoading(true);
+      const response = await fetch(`/api/users/${userId}`);
+      const data = await response.json();
+      setUser(data);
+      setLoading(false);
+    }
+
+    fetchUser();
+  }, [userId]);  // userId が変更されたら再実行
+
+  if (loading) return <div>Loading...</div>;
+  if (!user) return <div>User not found</div>;
+
+  return <div>{user.name}</div>;
+}
+```
+
+## 応用的な Hooks
+
+### useCallback と useMemo
+
+パフォーマンス最適化のための Hooks です。
+
+```typescript
+import { useCallback, useMemo, useState } from 'react';
+
+function SearchComponent({ items }: { items: string[] }) {
+  const [query, setQuery] = useState('');
+
+  // 検索結果をメモ化
+  const filteredItems = useMemo(() => {
+    return items.filter(item =>
+      item.toLowerCase().includes(query.toLowerCase())
+    );
+  }, [items, query]);
+
+  // コールバックをメモ化
+  const handleSearch = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    setQuery(e.target.value);
+  }, []);
+
+  return (
+    <div>
+      <input
+        type="text"
+        value={query}
+        onChange={handleSearch}
+        placeholder="Search..."
+      />
+      <ul>
+        {filteredItems.map(item => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+```
+
+### useReducer
+
+複雑な state 管理に適した Hook です。
+
+```typescript
+import { useReducer } from 'react';
+
+interface State {
+  count: number;
+  step: number;
+}
+
+type Action =
+  | { type: 'increment' }
+  | { type: 'decrement' }
+  | { type: 'setStep'; payload: number }
+  | { type: 'reset' };
+
+function reducer(state: State, action: Action): State {
+  switch (action.type) {
+    case 'increment':
+      return { ...state, count: state.count + state.step };
+    case 'decrement':
+      return { ...state, count: state.count - state.step };
+    case 'setStep':
+      return { ...state, step: action.payload };
+    case 'reset':
+      return { count: 0, step: 1 };
+    default:
+      return state;
+  }
+}
+
+function Counter() {
+  const [state, dispatch] = useReducer(reducer, { count: 0, step: 1 });
+
+  return (
+    <div>
+      <p>Count: {state.count}</p>
+      <button onClick={() => dispatch({ type: 'increment' })}>+</button>
+      <button onClick={() => dispatch({ type: 'decrement' })}>-</button>
+      <button onClick={() => dispatch({ type: 'reset' })}>Reset</button>
+    </div>
+  );
+}
+```
+
+## カスタム Hooks
+
+ロジックを再利用するためにカスタム Hooks を作成できます。
+
+```typescript
+import { useState, useEffect } from 'react';
+
+function useLocalStorage<T>(key: string, initialValue: T) {
+  const [storedValue, setStoredValue] = useState<T>(() => {
+    if (typeof window === 'undefined') {
+      return initialValue;
+    }
+    try {
+      const item = window.localStorage.getItem(key);
+      return item ? JSON.parse(item) : initialValue;
+    } catch (error) {
+      console.error(error);
+      return initialValue;
+    }
+  });
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(key, JSON.stringify(storedValue));
+    } catch (error) {
+      console.error(error);
+    }
+  }, [key, storedValue]);
+
+  return [storedValue, setStoredValue] as const;
+}
+
+// 使用例
+function Settings() {
+  const [theme, setTheme] = useLocalStorage('theme', 'light');
+
+  return (
+    <button onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}>
+      Current theme: {theme}
+    </button>
+  );
+}
+```
+
+## まとめ
+
+React Hooks を使いこなすことで、より簡潔で再利用可能なコードが書けます。
+
+- **useState**: 基本的な state 管理
+- **useEffect**: 副作用の実行
+- **useCallback / useMemo**: パフォーマンス最適化
+- **useReducer**: 複雑な state 管理
+- **カスタム Hooks**: ロジックの再利用
+
+これらを適切に組み合わせて、保守性の高い React アプリケーションを構築しましょう。

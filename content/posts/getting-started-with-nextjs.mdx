@@ -1,0 +1,101 @@
+---
+title: "Next.js 入門ガイド：React フレームワークで始めるモダンWeb開発"
+description: "Next.js の基本概念から実践的な使い方まで解説します。App Router、Server Components、静的サイト生成など、最新機能を活用したWeb開発を学びましょう。"
+pubDate: "2024-12-01"
+category: "Next.js"
+tags: ["Next.js", "React", "Web開発", "TypeScript"]
+heroImage: "/images/nextjs-hero.jpg"
+---
+
+## Next.js とは？
+
+Next.js は、React ベースのフルスタック Web フレームワークです。Vercel によって開発・メンテナンスされており、React アプリケーションの開発を大幅に効率化します。
+
+### 主な特徴
+
+- **App Router**: ファイルシステムベースのルーティング
+- **Server Components**: サーバーサイドでのコンポーネントレンダリング
+- **Static Site Generation (SSG)**: ビルド時の静的HTML生成
+- **Incremental Static Regeneration (ISR)**: 静的ページの段階的再生成
+
+## 開発環境のセットアップ
+
+まずは、新しい Next.js プロジェクトを作成しましょう。
+
+```bash
+npx create-next-app@latest my-app
+cd my-app
+npm run dev
+```
+
+TypeScript を使用する場合は、プロジェクト作成時に選択するか、後から追加できます。
+
+## App Router の基本
+
+Next.js 13 以降では、App Router が推奨されています。`app` ディレクトリ内にファイルを配置することで、自動的にルートが生成されます。
+
+```typescript
+// app/page.tsx
+export default function HomePage() {
+  return (
+    <main>
+      <h1>Welcome to Next.js!</h1>
+    </main>
+  );
+}
+```
+
+### レイアウトの定義
+
+`layout.tsx` ファイルを使用して、共通のレイアウトを定義できます。
+
+```typescript
+// app/layout.tsx
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <html lang="ja">
+      <body>{children}</body>
+    </html>
+  );
+}
+```
+
+## Server Components と Client Components
+
+Next.js では、デフォルトでコンポーネントは Server Components として扱われます。
+
+```typescript
+// Server Component（デフォルト）
+async function ServerComponent() {
+  const data = await fetch('https://api.example.com/data');
+  return <div>{/* ... */}</div>;
+}
+```
+
+クライアントサイドのインタラクションが必要な場合は、`'use client'` ディレクティブを追加します。
+
+```typescript
+'use client';
+
+import { useState } from 'react';
+
+export function Counter() {
+  const [count, setCount] = useState(0);
+
+  return (
+    <button onClick={() => setCount(count + 1)}>
+      Count: {count}
+    </button>
+  );
+}
+```
+
+## まとめ
+
+Next.js は、React 開発者にとって強力なツールです。Server Components、App Router、静的サイト生成など、モダンな Web 開発に必要な機能が揃っています。
+
+次回は、データフェッチングと API Routes について詳しく解説します。

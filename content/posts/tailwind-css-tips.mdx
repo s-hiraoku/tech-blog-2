@@ -1,0 +1,165 @@
+---
+title: "Tailwind CSS 実践テクニック：効率的なスタイリングのコツ"
+description: "Tailwind CSS を使った効率的なスタイリング方法を紹介します。レスポンシブデザイン、ダークモード対応、カスタムコンポーネントの作成など、実践的なテクニックを解説します。"
+pubDate: "2024-11-05"
+category: "CSS"
+tags: ["Tailwind CSS", "CSS", "Web開発", "デザイン"]
+heroImage: "/images/tailwind-hero.jpg"
+---
+
+## Tailwind CSS の魅力
+
+Tailwind CSS は、ユーティリティファーストの CSS フレームワークです。事前定義されたクラスを組み合わせることで、カスタム CSS を書かずにデザインを実現できます。
+
+## レスポンシブデザイン
+
+Tailwind では、ブレークポイントプレフィックスを使って簡単にレスポンシブデザインを実現できます。
+
+```html
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+  <div class="p-4 bg-white rounded-lg shadow">Card 1</div>
+  <div class="p-4 bg-white rounded-lg shadow">Card 2</div>
+  <div class="p-4 bg-white rounded-lg shadow">Card 3</div>
+</div>
+```
+
+### ブレークポイント
+
+| プレフィックス | 最小幅 |
+|---------------|--------|
+| `sm:` | 640px |
+| `md:` | 768px |
+| `lg:` | 1024px |
+| `xl:` | 1280px |
+| `2xl:` | 1536px |
+
+## ダークモード対応
+
+Tailwind v3 以降では、`dark:` プレフィックスで簡単にダークモード対応ができます。
+
+```html
+<div class="bg-white dark:bg-gray-800 text-gray-900 dark:text-white">
+  <h1 class="text-2xl font-bold">ダークモード対応</h1>
+  <p class="text-gray-600 dark:text-gray-300">
+    このテキストはダークモードで色が変わります
+  </p>
+</div>
+```
+
+### CSS 変数を使った高度なテーマ管理
+
+```css
+@theme {
+  --color-primary: #6366f1;
+  --color-secondary: #8b5cf6;
+}
+
+.dark {
+  --color-primary: #818cf8;
+  --color-secondary: #a78bfa;
+}
+```
+
+## グループとピア
+
+親要素やピア要素の状態に基づいてスタイルを適用できます。
+
+```html
+<div class="group relative">
+  <img src="image.jpg" alt="Example" class="rounded-lg">
+  <div class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity">
+    <span class="text-white">Overlay Text</span>
+  </div>
+</div>
+```
+
+### ピア要素のスタイリング
+
+```html
+<div>
+  <input type="checkbox" class="peer sr-only" id="toggle">
+  <label for="toggle" class="cursor-pointer">Toggle</label>
+  <div class="hidden peer-checked:block">
+    チェックされたときに表示
+  </div>
+</div>
+```
+
+## カスタムコンポーネント
+
+頻繁に使用するパターンは、コンポーネントとして抽出しましょう。
+
+```tsx
+interface ButtonProps {
+  variant?: 'primary' | 'secondary' | 'outline';
+  size?: 'sm' | 'md' | 'lg';
+  children: React.ReactNode;
+}
+
+function Button({
+  variant = 'primary',
+  size = 'md',
+  children
+}: ButtonProps) {
+  const baseStyles = 'inline-flex items-center justify-center font-medium rounded-lg transition-colors';
+
+  const variants = {
+    primary: 'bg-primary text-white hover:bg-primary/90',
+    secondary: 'bg-secondary text-white hover:bg-secondary/90',
+    outline: 'border-2 border-primary text-primary hover:bg-primary hover:text-white',
+  };
+
+  const sizes = {
+    sm: 'px-3 py-1.5 text-sm',
+    md: 'px-4 py-2 text-base',
+    lg: 'px-6 py-3 text-lg',
+  };
+
+  return (
+    <button className={`${baseStyles} ${variants[variant]} ${sizes[size]}`}>
+      {children}
+    </button>
+  );
+}
+```
+
+## アニメーション
+
+Tailwind にはビルトインのアニメーションユーティリティがあります。
+
+```html
+<div class="animate-pulse bg-gray-200 h-4 rounded"></div>
+<div class="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full"></div>
+<div class="animate-bounce">👋</div>
+```
+
+### カスタムアニメーション
+
+```css
+@keyframes slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@theme {
+  --animate-slide-up: slide-up 0.5s ease-out;
+}
+```
+
+## まとめ
+
+Tailwind CSS を効果的に使うためのポイント：
+
+1. **レスポンシブプレフィックス**を活用してモバイルファーストで設計
+2. **ダークモード**は `dark:` プレフィックスで簡単に対応
+3. **グループとピア**で複雑なインタラクションを実現
+4. **コンポーネント化**で再利用性を高める
+5. **カスタムテーマ**で一貫したデザインシステムを構築
+
+これらのテクニックを活用して、効率的なスタイリングを実現しましょう。

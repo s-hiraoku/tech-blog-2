@@ -1,0 +1,145 @@
+---
+title: "TypeScript ベストプラクティス：型安全なコードを書くためのガイド"
+description: "TypeScript を効果的に活用するためのベストプラクティスを紹介します。型システムを最大限に活用し、保守性の高いコードを実現しましょう。"
+pubDate: "2024-11-20"
+category: "TypeScript"
+tags: ["TypeScript", "JavaScript", "プログラミング", "ベストプラクティス"]
+heroImage: "/images/typescript-hero.jpg"
+---
+
+## なぜ TypeScript を使うのか？
+
+TypeScript は、JavaScript に静的型付けを追加した言語です。型システムにより、多くのバグをコンパイル時に検出できます。
+
+### 型推論を活用する
+
+TypeScript は強力な型推論機能を持っています。明示的な型注釈が不要な場合は、型推論に任せましょう。
+
+```typescript
+// 型推論が効くので明示的な型注釈は不要
+const name = 'John';  // string と推論される
+const age = 30;       // number と推論される
+const items = [1, 2, 3];  // number[] と推論される
+```
+
+ただし、関数の引数や複雑なオブジェクトには明示的な型を定義することをお勧めします。
+
+```typescript
+interface User {
+  id: number;
+  name: string;
+  email: string;
+}
+
+function createUser(data: Omit<User, 'id'>): User {
+  return {
+    id: Math.random(),
+    ...data,
+  };
+}
+```
+
+## Union Types と Type Guards
+
+TypeScript の Union Types を使うと、複数の型を許容できます。
+
+```typescript
+type Status = 'pending' | 'approved' | 'rejected';
+
+function handleStatus(status: Status): string {
+  switch (status) {
+    case 'pending':
+      return '処理中';
+    case 'approved':
+      return '承認済み';
+    case 'rejected':
+      return '却下';
+  }
+}
+```
+
+### Type Guards による型の絞り込み
+
+```typescript
+interface Dog {
+  type: 'dog';
+  bark(): void;
+}
+
+interface Cat {
+  type: 'cat';
+  meow(): void;
+}
+
+type Pet = Dog | Cat;
+
+function handlePet(pet: Pet) {
+  if (pet.type === 'dog') {
+    pet.bark();  // Dog として認識される
+  } else {
+    pet.meow();  // Cat として認識される
+  }
+}
+```
+
+## Generics の活用
+
+Generics を使うと、再利用可能で型安全なコードを書けます。
+
+```typescript
+interface ApiResponse<T> {
+  data: T;
+  status: number;
+  message: string;
+}
+
+async function fetchData<T>(url: string): Promise<ApiResponse<T>> {
+  const response = await fetch(url);
+  return response.json();
+}
+
+// 使用例
+interface User {
+  id: number;
+  name: string;
+}
+
+const users = await fetchData<User[]>('/api/users');
+// users.data は User[] 型として認識される
+```
+
+## Utility Types の活用
+
+TypeScript には便利な Utility Types が用意されています。
+
+```typescript
+interface User {
+  id: number;
+  name: string;
+  email: string;
+  password: string;
+}
+
+// 一部のプロパティを省略
+type PublicUser = Omit<User, 'password'>;
+
+// 一部のプロパティのみ選択
+type UserCredentials = Pick<User, 'email' | 'password'>;
+
+// すべてのプロパティをオプショナルに
+type PartialUser = Partial<User>;
+
+// すべてのプロパティを必須に
+type RequiredUser = Required<User>;
+```
+
+## まとめ
+
+TypeScript を効果的に活用するには、型システムの機能を理解し、適切に使い分けることが重要です。
+
+- 型推論を活用しつつ、必要な箇所には明示的な型を定義
+- Union Types と Type Guards で型の絞り込み
+- Generics で再利用可能なコードを実現
+- Utility Types で既存の型を変換
+
+これらのベストプラクティスを意識することで、より安全で保守性の高いコードが書けるようになります。

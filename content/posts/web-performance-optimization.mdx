@@ -1,0 +1,216 @@
+---
+title: "Webパフォーマンス最適化の実践ガイド"
+description: "Webサイトのパフォーマンスを向上させるための具体的な手法を解説します。Core Web Vitals、画像最適化、コード分割など、実践的なテクニックを紹介します。"
+pubDate: "2024-10-28"
+category: "パフォーマンス"
+tags: ["パフォーマンス", "Web開発", "Core Web Vitals", "最適化"]
+heroImage: "/images/performance-hero.jpg"
+---
+
+## なぜパフォーマンスが重要なのか？
+
+Webサイトのパフォーマンスは、ユーザー体験とビジネス成果に直接影響します。
+
+- **ユーザー体験**: 遅いサイトはユーザーの離脱を招く
+- **SEO**: Google はページスピードを検索ランキング要因として使用
+- **コンバージョン**: 表示速度が1秒遅くなると、コンバージョン率が7%低下
+
+## Core Web Vitals
+
+Google が定義するユーザー体験の重要指標です。
+
+### LCP (Largest Contentful Paint)
+
+最大のコンテンツ要素が表示されるまでの時間。
+
+- **良好**: 2.5秒以内
+- **改善が必要**: 4秒以内
+- **悪い**: 4秒超
+
+```typescript
+// next/image で画像を最適化
+import Image from 'next/image';
+
+function HeroImage() {
+  return (
+    <Image
+      src="/hero.jpg"
+      alt="Hero"
+      width={1200}
+      height={600}
+      priority  // LCP 対象の画像には priority を設定
+    />
+  );
+}
+```
+
+### FID / INP (Interaction to Next Paint)
+
+ユーザーの操作から応答までの時間。
+
+- **良好**: 100ms以内
+- **改善が必要**: 300ms以内
+- **悪い**: 300ms超
+
+```typescript
+// 重い処理は Web Worker に移動
+const worker = new Worker('/worker.js');
+
+worker.postMessage({ type: 'heavyCalculation', data });
+worker.onmessage = (e) => {
+  console.log('Result:', e.data);
+};
+```
+
+### CLS (Cumulative Layout Shift)
+
+予期しないレイアウトのずれ。
+
+- **良好**: 0.1以内
+- **改善が必要**: 0.25以内
+- **悪い**: 0.25超
+
+```tsx
+// 画像には必ず width と height を指定
+<img src="/photo.jpg" alt="Photo" width={400} height={300} />
+
+// または aspect-ratio を使用
+<div className="aspect-video">
+  <img src="/video-thumb.jpg" alt="Video" className="object-cover" />
+</div>
+```
+
+## 画像最適化
+
+### 次世代フォーマットの使用
+
+```html
+<picture>
+  <source srcset="image.avif" type="image/avif">
+  <source srcset="image.webp" type="image/webp">
+  <img src="image.jpg" alt="Fallback">
+</picture>
+```
+
+### 遅延読み込み
+
+```tsx
+import Image from 'next/image';
+
+function Gallery({ images }) {
+  return (
+    <div className="grid grid-cols-3 gap-4">
+      {images.map((image, index) => (
+        <Image
+          key={image.id}
+          src={image.src}
+          alt={image.alt}
+          width={300}
+          height={200}
+          loading={index < 3 ? 'eager' : 'lazy'}
+        />
+      ))}
+    </div>
+  );
+}
+```
+
+## コード分割と遅延読み込み
+
+### Dynamic Imports
+
+```typescript
+import dynamic from 'next/dynamic';
+
+// 重いコンポーネントは動的インポート
+const HeavyChart = dynamic(() => import('@/components/HeavyChart'), {
+  loading: () => <div>Loading chart...</div>,
+  ssr: false,
+});
+```
+
+### Route-based Code Splitting
+
+Next.js では、ページごとに自動的にコード分割されます。
+
+```
+app/
+├── page.tsx        → メインバンドル
+├── blog/
+│   └── page.tsx    → 別バンドル
+└── dashboard/
+    └── page.tsx    → 別バンドル
+```
+
+## キャッシュ戦略
+
+### 静的アセットのキャッシュ
+
+```typescript
+// next.config.js
+module.exports = {
+  async headers() {
+    return [
+      {
+        source: '/(.*).(?:jpg|jpeg|png|gif|webp|avif|svg)',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=31536000, immutable',
+          },
+        ],
+      },
+    ];
+  },
+};
+```
+
+### Service Worker でのキャッシュ
+
+```javascript
+// sw.js
+self.addEventListener('fetch', (event) => {
+  event.respondWith(
+    caches.match(event.request).then((response) => {
+      return response || fetch(event.request);
+    })
+  );
+});
+```
+
+## 計測と監視
+
+### Lighthouse
+
+```bash
+# CLI で計測
+npx lighthouse https://example.com --output html
+```
+
+### Web Vitals の計測
+
+```typescript
+import { onCLS, onFID, onLCP, onINP } from 'web-vitals';
+
+function sendToAnalytics(metric) {
+  console.log(metric);
+  // Analytics に送信
+}
+
+onCLS(sendToAnalytics);
+onFID(sendToAnalytics);
+onLCP(sendToAnalytics);
+onINP(sendToAnalytics);
+```
+
+## まとめ
+
+Webパフォーマンス最適化のチェックリスト：
+
+1. **Core Web Vitals** を定期的に計測
+2. **画像**は次世代フォーマットで最適化
+3. **コード分割**で初期ロードを軽量化
+4. **キャッシュ**を適切に設定
+5. **遅延読み込み**でファーストビューを高速化
+
+これらの施策を継続的に実施し、高速なWebサイトを維持しましょう。
